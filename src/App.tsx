@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import { PhotoUpload } from "./components/PhotoUpload";
 import { PuzzleBoard } from "./components/PuzzleBoard";
 import { CompletionModal } from "./components/CompletionModal";
@@ -150,6 +151,7 @@ function App() {
           </a>
         </div>
       </footer>
+      <Analytics />
     </>
   );
 }
