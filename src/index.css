@@ -403,6 +403,64 @@ h3 {
   width: 100%;
 }
 
+/* ===== Send Puzzle Link Display ===== */
+.send-puzzle-container {
+  position: relative;
+}
+
+.send-link-box {
+  background-color: var(--cream);
+  border: 1px solid var(--blush);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+  min-width: 260px;
+  box-shadow: var(--shadow-md);
+  animation: fadeIn 0.3s ease both;
+}
+
+.puzzle-controls .send-link-box {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 10;
+}
+
+.modal-share .send-link-box {
+  width: 100%;
+}
+
+.send-link-text {
+  font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  color: var(--wine);
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.65rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.send-link-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.send-link-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  padding: 0.4rem 0.75rem;
+}
+
 /* ===== Challenge Loading ===== */
 .challenge-loading {
   display: flex;

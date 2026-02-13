@@ -1,5 +1,4 @@
 import { useState, useCallback } from "react";
-import { generateChallengeImage } from "../utils/generateChallengeImage";
 
 interface SendPuzzleButtonProps {
   tileImages: string[];
@@ -7,7 +6,7 @@ interface SendPuzzleButtonProps {
   fullImageUrl: string;
 }
 
-type SendState = "idle" | "uploading" | "shared" | "copied";
+type SendState = "idle" | "uploading" | "ready";
 
 function SendIcon() {
   return (
@@ -27,18 +26,64 @@ function SendIcon() {
   );
 }
 
+function CopyIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+      <polyline points="16 6 12 2 8 6" />
+      <line x1="12" y1="2" x2="12" y2="15" />
+    </svg>
+  );
+}
+
 export function SendPuzzleButton({
-  tileImages,
-  tiles,
   fullImageUrl,
 }: SendPuzzleButtonProps) {
   const [state, setState] = useState<SendState>("idle");
+  const [puzzleLink, setPuzzleLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const canShare = typeof navigator.share === "function";
 
   const handleSend = useCallback(async () => {
+    if (state === "ready") {
+      // Toggle off — dismiss the link display
+      setState("idle");
+      setPuzzleLink(null);
+      setCopied(false);
+      return;
+    }
+
     setState("uploading");
 
     try {
-      // Upload the full image to get a puzzle ID
       const uploadRes = await fetch("/api/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -48,73 +93,73 @@ export function SendPuzzleButton({
       if (!uploadRes.ok) throw new Error("Upload failed");
       const { id } = await uploadRes.json();
 
-      // Generate challenge image
-      const challengeBlob = await generateChallengeImage(tileImages, tiles);
-      const challengeFile = new File([challengeBlob], "valentine-puzzle-challenge.png", {
-        type: "image/png",
-      });
-
-      const puzzleLink = `https://hearts.arqen.dev?p=${id}`;
-
-      // Try native share (mobile)
-      if (
-        typeof navigator.canShare === "function" &&
-        navigator.canShare({ files: [challengeFile] })
-      ) {
-        try {
-          await navigator.share({
-            files: [challengeFile],
-            title: "Valentine's Puzzle Challenge",
-            text: `Can you solve this puzzle? ${puzzleLink}`,
-          });
-          setState("shared");
-        } catch (err) {
-          if (err instanceof Error && err.name === "AbortError") {
-            setState("idle");
-            return;
-          }
-          throw err;
-        }
-      } else {
-        // Desktop fallback: download image + copy link
-        const url = URL.createObjectURL(challengeBlob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "valentine-puzzle-challenge.png";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-
-        await navigator.clipboard.writeText(puzzleLink).catch(() => {
-          // Clipboard may fail in some contexts, that's okay
-        });
-        setState("copied");
-      }
-
-      setTimeout(() => setState("idle"), 3000);
+      const link = `https://hearts.arqen.dev?p=${id}`;
+      setPuzzleLink(link);
+      setState("ready");
     } catch {
       setState("idle");
     }
-  }, [fullImageUrl, tileImages, tiles]);
+  }, [fullImageUrl, state]);
 
-  const label =
+  const handleCopy = useCallback(async () => {
+    if (!puzzleLink) return;
+    try {
+      await navigator.clipboard.writeText(puzzleLink);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard may fail in some contexts
+    }
+  }, [puzzleLink]);
+
+  const handleShare = useCallback(async () => {
+    if (!puzzleLink) return;
+    try {
+      await navigator.share({
+        title: "Valentine's Puzzle Challenge",
+        text: "Can you solve this puzzle?",
+        url: puzzleLink,
+      });
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
+    }
+  }, [puzzleLink]);
+
+  const buttonLabel =
     state === "uploading"
       ? "Creating link..."
-      : state === "shared"
-        ? "Sent!"
-        : state === "copied"
-          ? "Link copied!"
-          : "Send Puzzle";
+      : state === "ready"
+        ? "Send Puzzle"
+        : "Send Puzzle";
 
   return (
-    <button
-      className="btn btn--send"
-      onClick={handleSend}
-      disabled={state === "uploading"}
-    >
-      <SendIcon />
-      {label}
-    </button>
+    <div className="send-puzzle-container">
+      <button
+        className="btn btn--send"
+        onClick={handleSend}
+        disabled={state === "uploading"}
+      >
+        <SendIcon />
+        {buttonLabel}
+      </button>
+
+      {state === "ready" && puzzleLink && (
+        <div className="send-link-box">
+          <div className="send-link-text">{puzzleLink.replace("https://", "")}</div>
+          <div className="send-link-actions">
+            <button className="btn btn--outline send-link-btn" onClick={handleCopy}>
+              <CopyIcon />
+              {copied ? "Copied!" : "Copy"}
+            </button>
+            {canShare && (
+              <button className="btn btn--outline send-link-btn" onClick={handleShare}>
+                <ShareIcon />
+                Share
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
