@@ -133,12 +133,12 @@ export async function generateShareImage(
   ctx.font = 'italic 400 28px "Playfair Display", Georgia, serif';
   ctx.fillStyle = "#c4767a";
   ctx.textAlign = "center";
-  ctx.fillText("Send one to your love", WIDTH / 2, brandY);
+  ctx.fillText("Make yours at", WIDTH / 2, brandY);
 
   // URL branding
   const urlY = brandY + 40;
-  ctx.font = '500 20px "DM Sans", system-ui, sans-serif';
-  ctx.fillStyle = "rgba(196, 118, 122, 0.55)";
+  ctx.font = '600 28px "DM Sans", system-ui, sans-serif';
+  ctx.fillStyle = "#b8956a";
   ctx.textAlign = "center";
   ctx.fillText("hearts.arqen.dev", WIDTH / 2, urlY);
 

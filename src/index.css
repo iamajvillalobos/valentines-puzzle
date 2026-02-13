@@ -244,6 +244,7 @@ h3 {
   display: flex;
   align-items: center;
   gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .move-counter {
@@ -405,7 +406,7 @@ h3 {
 
 /* ===== Send Puzzle Link Display ===== */
 .send-puzzle-container {
-  position: relative;
+  display: contents;
 }
 
 .send-link-box {
@@ -420,10 +421,7 @@ h3 {
 }
 
 .puzzle-controls .send-link-box {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  z-index: 10;
+  flex-basis: 100%;
 }
 
 .modal-share .send-link-box {
