@@ -1,0 +1,7 @@
+- 3x3 sliding puzzle that works in mobile and web
+- valentines theme
+- use bun, react
+- theme should be minimal but valentines
+- accept a photo then creates a sliding puzzle
+- it will reveal the photo as a modal when the puzzle is complete
+- with some confettis and other effects but not too blow out and also serious
