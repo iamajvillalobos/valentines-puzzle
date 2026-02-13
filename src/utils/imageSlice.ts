@@ -9,14 +9,28 @@ export async function sliceImage(
   file: File
 ): Promise<{ tiles: string[]; fullImageUrl: string }> {
   const img = await loadImage(file);
+  return sliceFromImage(img);
+}
 
-  // Center-crop to square and scale down
+/**
+ * Load a puzzle from a URL (e.g. Vercel Blob URL).
+ * Fetches the image, then runs the same crop/slice logic.
+ */
+export async function sliceImageFromUrl(
+  imageUrl: string
+): Promise<{ tiles: string[]; fullImageUrl: string }> {
+  const img = await loadImageFromUrl(imageUrl);
+  return sliceFromImage(img);
+}
+
+function sliceFromImage(
+  img: HTMLImageElement
+): { tiles: string[]; fullImageUrl: string } {
   const size = Math.min(img.width, img.height, MAX_SIZE);
   const cropX = (img.width - Math.min(img.width, img.height)) / 2;
   const cropY = (img.height - Math.min(img.width, img.height)) / 2;
   const cropSize = Math.min(img.width, img.height);
 
-  // Create full image canvas (square, scaled)
   const fullCanvas = document.createElement("canvas");
   fullCanvas.width = size;
   fullCanvas.height = size;
@@ -25,7 +39,6 @@ export async function sliceImage(
 
   const fullImageUrl = fullCanvas.toDataURL("image/jpeg", 0.9);
 
-  // Slice into 9 tiles
   const tileSize = size / GRID;
   const tiles: string[] = [];
 
@@ -68,6 +81,16 @@ function loadImage(file: File): Promise<HTMLImageElement> {
       URL.revokeObjectURL(url);
       reject(new Error("Failed to load image"));
     };
+    img.src = url;
+  });
+}
+
+function loadImageFromUrl(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Failed to load image from URL"));
     img.src = url;
   });
 }

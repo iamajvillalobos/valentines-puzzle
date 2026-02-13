@@ -1,9 +1,12 @@
 import { useEffect, useCallback } from "react";
 import { ShareButton } from "./ShareButton";
+import { SendPuzzleButton } from "./SendPuzzleButton";
 
 interface CompletionModalProps {
   fullImageUrl: string;
   moves: number;
+  tileImages: string[];
+  tiles: number[];
   onPlayAgain: () => void;
   onClose: () => void;
 }
@@ -11,6 +14,8 @@ interface CompletionModalProps {
 export function CompletionModal({
   fullImageUrl,
   moves,
+  tileImages,
+  tiles,
   onPlayAgain,
   onClose,
 }: CompletionModalProps) {
@@ -47,6 +52,13 @@ export function CompletionModal({
         <hr className="modal-divider" />
         <div className="modal-share">
           <ShareButton fullImageUrl={fullImageUrl} moves={moves} />
+        </div>
+        <div className="modal-share">
+          <SendPuzzleButton
+            tileImages={tileImages}
+            tiles={tiles}
+            fullImageUrl={fullImageUrl}
+          />
         </div>
         <div className="modal-actions">
           <button className="btn btn--filled" onClick={onPlayAgain}>

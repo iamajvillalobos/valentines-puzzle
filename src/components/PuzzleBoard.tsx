@@ -1,4 +1,5 @@
 import { PuzzleTile } from "./PuzzleTile";
+import { SendPuzzleButton } from "./SendPuzzleButton";
 
 interface PuzzleBoardProps {
   tiles: number[];
@@ -6,6 +7,7 @@ interface PuzzleBoardProps {
   moves: number;
   onTileClick: (position: number) => void;
   onShuffle: () => void;
+  fullImageUrl: string;
 }
 
 export function PuzzleBoard({
@@ -14,6 +16,7 @@ export function PuzzleBoard({
   moves,
   onTileClick,
   onShuffle,
+  fullImageUrl,
 }: PuzzleBoardProps) {
   return (
     <div className="puzzle-wrapper fade-in">
@@ -35,6 +38,11 @@ export function PuzzleBoard({
         <button className="btn btn--outline" onClick={onShuffle}>
           Shuffle
         </button>
+        <SendPuzzleButton
+          tileImages={tileImages}
+          tiles={tiles}
+          fullImageUrl={fullImageUrl}
+        />
       </div>
     </div>
   );

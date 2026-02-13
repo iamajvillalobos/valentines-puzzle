@@ -76,6 +76,28 @@ export async function generateShareImage(
   ctx.stroke();
   ctx.restore();
 
+  // 3x3 grid overlay on photo
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(PHOTO_X, PHOTO_Y, PHOTO_SIZE, PHOTO_SIZE, PHOTO_RADIUS);
+  ctx.clip();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+  ctx.lineWidth = 3;
+  const cellSize = PHOTO_SIZE / 3;
+  for (let i = 1; i < 3; i++) {
+    // Vertical lines
+    ctx.beginPath();
+    ctx.moveTo(PHOTO_X + i * cellSize, PHOTO_Y);
+    ctx.lineTo(PHOTO_X + i * cellSize, PHOTO_Y + PHOTO_SIZE);
+    ctx.stroke();
+    // Horizontal lines
+    ctx.beginPath();
+    ctx.moveTo(PHOTO_X, PHOTO_Y + i * cellSize);
+    ctx.lineTo(PHOTO_X + PHOTO_SIZE, PHOTO_Y + i * cellSize);
+    ctx.stroke();
+  }
+  ctx.restore();
+
   // "I solved it in X moves!" text
   const textY = PHOTO_Y + PHOTO_SIZE + 72;
   ctx.font = '600 40px "Playfair Display", Georgia, serif';
@@ -111,7 +133,7 @@ export async function generateShareImage(
   ctx.font = 'italic 400 28px "Playfair Display", Georgia, serif';
   ctx.fillStyle = "#c4767a";
   ctx.textAlign = "center";
-  ctx.fillText("A Puzzle for You", WIDTH / 2, brandY);
+  ctx.fillText("Send one to your love", WIDTH / 2, brandY);
 
   // URL branding
   const urlY = brandY + 40;

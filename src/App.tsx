@@ -4,11 +4,14 @@ import { PuzzleBoard } from "./components/PuzzleBoard";
 import { CompletionModal } from "./components/CompletionModal";
 import { Confetti } from "./components/Confetti";
 import { usePuzzle } from "./hooks/usePuzzle";
+import { sliceImageFromUrl } from "./utils/imageSlice";
 
 function App() {
   const [tileImages, setTileImages] = useState<string[]>([]);
   const [fullImageUrl, setFullImageUrl] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [isChallenge, setIsChallenge] = useState(false);
+  const [challengeLoading, setChallengeLoading] = useState(false);
   const { state, shuffle, moveTile, solve } = usePuzzle();
   const hasShownModal = useRef(false);
 
@@ -30,6 +33,37 @@ function App() {
   const handleCloseModal = useCallback(() => {
     setShowModal(false);
   }, []);
+
+  // Auto-load puzzle from ?p= URL param
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const puzzleId = params.get("p");
+    if (!puzzleId) return;
+
+    // Strip ?p= from URL
+    window.history.replaceState({}, "", window.location.pathname);
+
+    setChallengeLoading(true);
+    setIsChallenge(true);
+
+    (async () => {
+      try {
+        const res = await fetch(`/api/puzzle?id=${encodeURIComponent(puzzleId)}`);
+        if (!res.ok) throw new Error("Puzzle not found");
+        const { url } = await res.json();
+
+        const { tiles, fullImageUrl } = await sliceImageFromUrl(url);
+        setTileImages(tiles);
+        setFullImageUrl(fullImageUrl);
+        shuffle();
+      } catch (err) {
+        console.error("Failed to load puzzle:", err);
+        setIsChallenge(false);
+      } finally {
+        setChallengeLoading(false);
+      }
+    })();
+  }, [shuffle]);
 
   // Dev shortcut: Ctrl+Shift+S to auto-solve
   useEffect(() => {
@@ -59,11 +93,21 @@ function App() {
   return (
     <>
       <header className="app-header">
-        <h1 className="app-title">A Puzzle for You</h1>
+        <h1 className="app-title">
+          {isChallenge ? "Someone made you a puzzle!" : "A Puzzle for You"}
+        </h1>
         <p className="app-subtitle">piece it together</p>
       </header>
 
-      {!hasImage && <PhotoUpload onImageReady={handleImageReady} />}
+      {challengeLoading && (
+        <div className="challenge-loading fade-in">
+          <p className="upload-loading-text">Loading your puzzle...</p>
+        </div>
+      )}
+
+      {!hasImage && !challengeLoading && (
+        <PhotoUpload onImageReady={handleImageReady} />
+      )}
 
       {hasImage && state.isStarted && (
         <PuzzleBoard
@@ -72,6 +116,7 @@ function App() {
           moves={state.moves}
           onTileClick={moveTile}
           onShuffle={shuffle}
+          fullImageUrl={fullImageUrl}
         />
       )}
 
@@ -81,6 +126,8 @@ function App() {
         <CompletionModal
           fullImageUrl={fullImageUrl}
           moves={state.moves}
+          tileImages={tileImages}
+          tiles={state.tiles}
           onPlayAgain={handlePlayAgain}
           onClose={handleCloseModal}
         />
