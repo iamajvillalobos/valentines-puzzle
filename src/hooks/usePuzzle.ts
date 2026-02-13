@@ -14,7 +14,8 @@ interface PuzzleState {
 type PuzzleAction =
   | { type: "SHUFFLE" }
   | { type: "MOVE"; position: number }
-  | { type: "RESET" };
+  | { type: "RESET" }
+  | { type: "SOLVE" };
 
 function getRow(index: number) {
   return Math.floor(index / GRID);
@@ -73,6 +74,15 @@ function puzzleReducer(state: PuzzleState, action: PuzzleAction): PuzzleState {
         isSolved: solved,
       };
     }
+    case "SOLVE": {
+      if (!state.isStarted) return state;
+      return {
+        tiles: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        moves: state.moves || 1,
+        isSolved: true,
+        isStarted: true,
+      };
+    }
     case "RESET": {
       return {
         tiles: [0, 1, 2, 3, 4, 5, 6, 7, 8],
@@ -102,6 +112,7 @@ export function usePuzzle() {
     []
   );
   const reset = useCallback(() => dispatch({ type: "RESET" }), []);
+  const solve = useCallback(() => dispatch({ type: "SOLVE" }), []);
 
-  return { state, shuffle, moveTile, reset };
+  return { state, shuffle, moveTile, reset, solve };
 }

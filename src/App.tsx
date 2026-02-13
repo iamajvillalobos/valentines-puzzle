@@ -9,7 +9,7 @@ function App() {
   const [tileImages, setTileImages] = useState<string[]>([]);
   const [fullImageUrl, setFullImageUrl] = useState("");
   const [showModal, setShowModal] = useState(false);
-  const { state, shuffle, moveTile } = usePuzzle();
+  const { state, shuffle, moveTile, solve } = usePuzzle();
   const hasShownModal = useRef(false);
 
   const handleImageReady = useCallback(
@@ -30,6 +30,20 @@ function App() {
   const handleCloseModal = useCallback(() => {
     setShowModal(false);
   }, []);
+
+  // Dev shortcut: Ctrl+Shift+S to auto-solve
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      const handler = (e: KeyboardEvent) => {
+        if (e.ctrlKey && e.shiftKey && e.key === "S") {
+          e.preventDefault();
+          solve();
+        }
+      };
+      window.addEventListener("keydown", handler);
+      return () => window.removeEventListener("keydown", handler);
+    }
+  }, [solve]);
 
   // Show completion modal after a brief delay when solved
   useEffect(() => {
@@ -71,6 +85,24 @@ function App() {
           onClose={handleCloseModal}
         />
       )}
+
+      <footer className="sponsors">
+        <p className="sponsors-label">Made with love, supported by</p>
+        <div className="sponsors-logos">
+          <a href="https://arqen.dev/" target="_blank" rel="noopener noreferrer" className="sponsor-link">
+            <img src="/arqen.png" alt="Arqen" className="sponsor-logo" />
+          </a>
+          <a href="https://bruskoffee.com/" target="_blank" rel="noopener noreferrer" className="sponsor-link">
+            <img src="/bruskoffee.png" alt="Bruskoffee" className="sponsor-logo" />
+          </a>
+          <a href="https://keeptrack.ph" target="_blank" rel="noopener noreferrer" className="sponsor-link">
+            <img src="/keeptrack.png" alt="KeepTrack" className="sponsor-logo" />
+          </a>
+          <a href="https://timekeep.ph" target="_blank" rel="noopener noreferrer" className="sponsor-link">
+            <img src="/timekeep.svg" alt="Timekeep" className="sponsor-logo" />
+          </a>
+        </div>
+      </footer>
     </>
   );
 }

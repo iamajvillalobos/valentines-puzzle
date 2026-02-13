@@ -383,3 +383,51 @@ h3 {
   justify-content: center;
   gap: 0.75rem;
 }
+
+/* ===== Sponsors ===== */
+.sponsors {
+  margin-top: auto;
+  text-align: center;
+  padding: 2rem 1rem 0;
+  animation: fadeIn 0.6s ease 0.4s both;
+}
+
+.sponsors-label {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--blush);
+  margin-bottom: 0.75rem;
+}
+
+.sponsors-logos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.sponsor-link {
+  opacity: 0.35;
+  transition: opacity var(--transition);
+}
+
+.sponsor-link:hover {
+  opacity: 0.65;
+}
+
+.sponsor-logo {
+  height: 28px;
+  max-height: 28px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+  filter: grayscale(100%);
+  transition: filter var(--transition);
+}
+
+.sponsor-link:hover .sponsor-logo {
+  filter: grayscale(0%);
+}

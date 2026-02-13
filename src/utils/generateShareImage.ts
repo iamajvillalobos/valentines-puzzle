@@ -113,6 +113,13 @@ export async function generateShareImage(
   ctx.textAlign = "center";
   ctx.fillText("A Puzzle for You", WIDTH / 2, brandY);
 
+  // URL branding
+  const urlY = brandY + 40;
+  ctx.font = '500 20px "DM Sans", system-ui, sans-serif';
+  ctx.fillStyle = "rgba(196, 118, 122, 0.55)";
+  ctx.textAlign = "center";
+  ctx.fillText("hearts.arqen.dev", WIDTH / 2, urlY);
+
   // Convert to blob
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
