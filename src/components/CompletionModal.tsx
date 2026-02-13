@@ -1,4 +1,5 @@
 import { useEffect, useCallback } from "react";
+import { ShareButton } from "./ShareButton";
 
 interface CompletionModalProps {
   fullImageUrl: string;
@@ -44,6 +45,9 @@ export function CompletionModal({
           Solved in {moves} {moves === 1 ? "move" : "moves"}
         </p>
         <hr className="modal-divider" />
+        <div className="modal-share">
+          <ShareButton fullImageUrl={fullImageUrl} moves={moves} />
+        </div>
         <div className="modal-actions">
           <button className="btn btn--filled" onClick={onPlayAgain}>
             Play Again
